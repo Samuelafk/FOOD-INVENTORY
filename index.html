@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Account</title>
+  <style>
+    body { font-family: Arial; background: #eee; } main { max-width: 400px; margin: 40px auto; padding: 20px; background: white; }
+    h1 { text-align: center; } label { display: block; margin-top: 12px; }
+    input { box-sizing: border-box; width: 100%; padding: 8px; } button { padding: 9px; cursor: pointer; }
+    #tabs { display: flex; gap: 8px; } #tabs button, #submitButton { flex: 1; }
+    #submitButton { width: 100%; margin-top: 18px; } #message { text-align: center; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Student Account</h1>
+  <div id="tabs">
+    <button id="createTab" type="button">Create Account</button>
+    <button id="loginTab" type="button">Login</button>
+  </div>
+  <form id="form">
+    <div id="nameField"><label for="studentName">Student Name</label><input id="studentName" required></div>
+    <label for="studentId">Student ID</label><input id="studentId" required>
+    <div id="emailField"><label for="studentEmail">Email Address</label><input id="studentEmail" type="email" required></div>
+    <div id="phoneField"><label for="phone">Phone Number</label><input id="phone" type="tel" required></div>
+    <button id="submitButton">Create Account</button>
+  </form>
+  <p id="message"></p>
+</main>
+<script>
+  const $ = id => document.getElementById(id), form = $("form"), message = $("message");
+  const fields = ["nameField", "emailField", "phoneField"].map($);
+  const inputs = ["studentName", "studentId", "studentEmail", "phone"].map($);
+  let creating = true;
+  function setMode(create) {
+    creating = create; fields[0].hidden = !create; fields[2].hidden = !create;
+    inputs[0].required = create; inputs[2].required = true; inputs[3].required = create;
+    $("submitButton").textContent = create ? "Create Account" : "Login"; message.textContent = "";
+  }
+  $("createTab").onclick = () => setMode(true);
+  $("loginTab").onclick = () => setMode(false);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const accounts = JSON.parse(localStorage.getItem("studentAccounts") || "[]");
+    const id = inputs[1].value.trim(), email = inputs[2].value.trim().toLowerCase();
+    if (creating) {
+      if (accounts.some(a => a.studentId.toLowerCase() === id.toLowerCase() || a.email.toLowerCase() === email)) {
+        message.textContent = "Account already exists."; return;
+      }
+      accounts.push({ name: inputs[0].value.trim(), studentId: id, email, phone: inputs[3].value.trim() });
+      localStorage.setItem("studentAccounts", JSON.stringify(accounts)); form.reset(); setMode(false);
+      message.textContent = "Account created. You can now log in.";
+    } else {
+      const account = accounts.find(a => a.studentId.toLowerCase() === id.toLowerCase() && a.email.toLowerCase() === email);
+      message.textContent = account ? "Welcome, " + account.name + "!" : "Account not found.";
+    }
+  };
+</script>
+</body>
+</html>

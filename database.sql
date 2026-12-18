@@ -1,0 +1,16 @@
+CREATE DATABASE IF NOT EXISTS food_inventory;
+USE food_inventory;
+
+CREATE TABLE IF NOT EXISTS stocks (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    quantity INT NOT NULL,
+    expiry_date DATE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS institutions (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    type VARCHAR(20) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    location VARCHAR(255) NOT NULL
+);
